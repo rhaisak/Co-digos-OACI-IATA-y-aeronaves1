@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Códigos OACI / IATA y Aeronaves – Test</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;padding:20px}
+.container{max-width:1000px;margin:auto;background:#fff;padding:20px;border-radius:8px}
+h1{text-align:center}
+.question{margin-bottom:16px}
+.options button{display:block;width:100%;margin:4px 0;padding:10px;border:1px solid #ccc;border-radius:5px;cursor:pointer;background:#eee;text-align:left}
+.options button.correct{background:#c8f7c5;border-color:#2ecc71}
+.options button.wrong{background:#f7c5c5;border-color:#e74c3c}
+.explanation{font-size:.9em;margin-top:5px}
+#score{font-weight:bold;margin:15px 0}
+#final{display:none;text-align:center}
+#finish{background:#333;color:#fff;padding:10px 20px;border:none;border-radius:5px;cursor:pointer}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>Códigos OACI / IATA y Aeronaves – Test Examen</h1>
+<div id="score">Aciertos: 0 | Errores: 0</div>
+<div id="quiz"></div>
+<button id="finish" onclick="finishTest()">Finalizar test</button>
+<div id="final"></div>
+</div>
+
+<script>
+const questions = [
+{q:"1. El indicador de lugar OACI está formado por:",a:["3 letras","4 letras","2 letras y 1 número","5 caracteres"],c:1,e:"OACI usa siempre 4 letras."},
+{q:"2. La primera letra del indicador OACI identifica:",a:["El Estado","El FIR","El área de encaminamiento AFS","El aeródromo"],c:2,e:"Área de encaminamiento AFS."},
+{q:"3. Para la Península española la primera letra OACI es:",a:["E","L","G","C"],c:1,e:"L corresponde a Península."},
+{q:"4. Para Canarias la primera letra OACI es:",a:["E","C","G","L"],c:2,e:"G para Canarias, Ceuta y Melilla."},
+{q:"5. La segunda letra del indicador OACI identifica:",a:["El FIR","El aeródromo","El Estado","La ciudad"],c:2,e:"Letra del Estado."},
+
+{q:"6. El indicador OACI de Madrid-Barajas es:",a:["LECU","LEMD","MAD","BCN"],c:1,e:"LEMD es Barajas."},
+{q:"7. Los indicadores OACI se recogen en el documento:",a:["Doc 4444","Doc 7910","Doc 8585","Anexo 15"],c:1,e:"Doc 7910."},
+{q:"8. Un indicador OACI con asterisco indica:",a:["Uso militar","No conectado a AFTN","Helipuerto","Aeródromo cerrado"],c:1,e:"No conectado a la red AFTN."},
+{q:"9. Un indicador OACI no debe usarse como:",a:["Identificación AFTN","Identificador AIS","Distintivo de llamada radio","Referencia de lugar"],c:2,e:"En radio se usan callsigns."},
+{q:"10. Los cambios de indicadores deben publicarse mediante:",a:["Circular","NOTAM o AIP","Doc OACI","Carta"],c:1,e:"Publicación oficial."},
+
+{q:"11. Los designadores de compañías OACI son de:",a:["2 letras","3 letras","3 números","4 letras"],c:1,e:"Telegráficos de 3 letras."},
+{q:"12. El designador telefónico se usa en:",a:["AFTN","NOTAM","Radiotelefonía","AIP"],c:2,e:"Distintivo de llamada."},
+{q:"13. El designador OACI de Iberia es:",a:["IB","IBE","IBE3","IBR"],c:1,e:"IBE."},
+{q:"14. El designador telefónico de British Airways es:",a:["BAW","BRITISH","SPEEDBIRD","BA"],c:2,e:"SPEEDBIRD."},
+{q:"15. Los designadores OACI se recogen en:",a:["Doc 7910","Doc 8643","Doc 8585","Anexo 7"],c:2,e:"Designadores de explotadores."},
+
+{q:"16. Los códigos IATA de aeródromos tienen:",a:["2 letras","3 letras","4 letras","3 números"],c:1,e:"Indicadores IATA son de 3 letras."},
+{q:"17. El código IATA de Madrid-Barajas es:",a:["BCN","MAD","LEMD","MCV"],c:1,e:"MAD."},
+{q:"18. Los códigos IATA se usan principalmente para:",a:["ATS","Gestión comercial","AIS","Control"],c:1,e:"Uso comercial."},
+{q:"19. Un código IATA puede estar duplicado cuando:",a:["Es militar","Opera distinto servicio","Es regional","Es OACI"],c:1,e:"Casos especiales."},
+{q:"20. IATA asigna también:",a:["Indicadores OACI","Designadores de aerolíneas","Matrículas","FIR"],c:1,e:"Designadores comerciales."},
+
+{q:"21. La marca de nacionalidad identifica:",a:["El operador","El fabricante","El Estado de registro","El tipo"],c:2,e:"Estado de registro."},
+{q:"22. La marca de nacionalidad española es:",a:["E","EC","ES","EA"],c:1,e:"EC."},
+{q:"23. Las marcas de nacionalidad las asigna:",a:["El Estado","IATA","OACI","El operador"],c:2,e:"Asignación OACI."},
+{q:"24. La matrícula de una aeronave la asigna:",a:["OACI","IATA","La autoridad nacional","El fabricante"],c:2,e:"Autoridad del país."},
+{q:"25. La normativa de marcas y matrículas está en:",a:["Anexo 6","Anexo 7","Anexo 8","Doc 4444"],c:1,e:"Anexo 7."},
+
+{q:"26. La categoría WTC depende de:",a:["Velocidad","MTOW","Número de motores","Tipo de ala"],c:1,e:"Peso máximo."},
+{q:"27. La categoría HEAVY corresponde a aeronaves de:",a:["≥100.000 kg","≥136.000 kg",">7.000 kg","<136.000 kg"],c:1,e:"≥136.000 kg."},
+{q:"28. El A380 pertenece a la categoría:",a:["H","M","J","L"],c:2,e:"SUPER (J)."},
+{q:"29. El B757 se considera:",a:["Siempre H","Siempre M","H o M según situación","J"],c:2,e:"Trampa clásica."},
+{q:"30. RECAT-EU modifica:",a:["Plan de vuelo","Separaciones","Fraseología","WTC OACI"],c:1,e:"Solo mínimos."},
+
+{q:"31. El tipo de ala alta se caracteriza por:",a:["Más velocidad","Mayor estabilidad","Menor sustentación","Uso militar"],c:1,e:"Estabilidad."},
+{q:"32. Una cola en T implica:",a:["Estabilizador bajo","Estabilizador alto","Doble deriva","Cola fuselada"],c:1,e:"Típica en reactores regionales."},
+{q:"33. Un avión bimotor tiene:",a:["1 motor","2 motores","3 motores","4 motores"],c:1,e:"Literal."},
+{q:"34. Los motores situados en el fuselaje son típicos de:",a:["Turbohélices","Jets ejecutivos","Aviones ligeros","Biplanos"],c:1,e:"Ejecutivos."},
+{q:"35. Un tren de aterrizaje retráctil:",a:["Siempre es fijo","Reduce resistencia","Solo militar","Solo helicópteros"],c:1,e:"Mejora aerodinámica."},
+
+{q:"36. Un helicóptero con patines:",a:["No aterriza","No rueda","No despega","Es anfibio"],c:1,e:"No tiene ruedas."},
+{q:"37. Un helicóptero monorrotor tiene:",a:["Un rotor","Dos rotores","Tres rotores","Rotor coaxial"],c:0,e:"Definición básica."},
+{q:"38. El designador OACI de tipo de aeronave tiene:",a:["2 caracteres","3–4 caracteres","Solo números","5 letras"],c:1,e:"Doc 8643."},
+{q:"39. El designador A320 indica:",a:["Familia Airbus","Subtipo","Categoría","WTC"],c:0,e:"Familia de aeronave."},
+{q:"40. El documento OACI de tipos de aeronave es:",a:["7910","8585","8643","4444"],c:2,e:"Designadores de tipo."},
+
+{q:"41. El código L2J indica:",a:["Helicóptero","Avión terrestre bimotor jet","Hidroavión","Monomotor"],c:1,e:"Landplane, 2 motores, jet."},
+{q:"42. El carácter C en descripción indica:",a:["Carga","Comercial","Motores acoplados","Civil"],c:2,e:"Dos motores un solo eje."},
+{q:"43. El WTC se rellena en el FPL en:",a:["Casilla 7","Casilla 9","Casilla 10","Casilla 18"],c:1,e:"Casilla 9."},
+{q:"44. RECAT-EU no requiere:",a:["Cambio de fraseología","Cambio de FPL","Cambio de separación","Clasificación interna"],c:1,e:"Trampa habitual."},
+{q:"45. El operador no necesita conocer:",a:["WTC","RECAT","Indicador OACI","Tipo de aeronave"],c:1,e:"RECAT no es operativo para piloto."},
+
+{q:"46. Un avión L significa:",a:["Ligero","Landplane","Large","Long range"],c:1,e:"Landplane."},
+{q:"47. Un código H en descripción indica:",a:["Heavy","Helicóptero","High","Hydro"],c:1,e:"Helicopter."},
+{q:"48. Los códigos ATA/IATA de aeronaves se recogen en:",a:["Doc 8643","SSIM","Doc 4444","Anexo 7"],c:1,e:"SSIM."},
+{q:"49. Un error típico es confundir:",a:["IATA con OACI","WTC con RECAT","Designador con matrícula","Todas"],c:3,e:"Pregunta trampa."},
+{q:"50. El objetivo de los códigos es:",a:["Velocidad","Identificación clara","Control","Marketing"],c:1,e:"Seguridad y claridad."}
+];
+
+let score=0, errors=0;
+const quiz=document.getElementById("quiz");
+
+questions.forEach(q=>{
+const div=document.createElement("div");
+div.className="question";
+div.innerHTML=`<p><b>${q.q}</b></p>`;
+const opts=document.createElement("div");
+opts.className="options";
+q.a.forEach((opt,j)=>{
+const b=document.createElement("button");
+b.innerText=String.fromCharCode(97+j)+") "+opt;
+b.onclick=()=>{
+if(b.classList.contains("correct")||b.classList.contains("wrong")) return;
+if(j===q.c){ b.classList.add("correct"); score++; }
+else{ b.classList.add("wrong"); errors++; opts.children[q.c].classList.add("correct"); }
+document.getElementById("score").innerText=`Aciertos: ${score} | Errores: ${errors}`;
+const exp=document.createElement("div");
+exp.className="explanation";
+exp.innerText=q.e;
+div.appendChild(exp);
+};
+opts.appendChild(b);
+});
+div.appendChild(opts);
+quiz.appendChild(div);
+});
+
+function finishTest(){
+const nota=Math.max(0, score - errors*0.33).toFixed(2);
+const final=document.getElementById("final");
+final.style.display="block";
+final.innerHTML=`<h2>Resultado final</h2><p><b>${nota} / 50</b></p><p><b>${nota>=25?"APROBADO":"SUSPENSO"}</b></p>`;
+}
+</script>
+</body>
+</html>
